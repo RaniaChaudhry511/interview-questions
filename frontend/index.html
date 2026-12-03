@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Generate tailored technical and behavioral interview questions from a resume and job description."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%2314b8a6'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23bg)'/%3E%3Cpath d='M32 12c-8 0-14 5-14 13h8c0-4 2-6 6-6 4 0 6 2 6 5 0 3-2 5-6 8-4 3-6 6-6 11v2h8v-2c0-3 1-4 5-7 5-4 7-7 7-12 0-7-6-12-14-12z' fill='white'/%3E%3Ccircle cx='30' cy='54' r='4' fill='white'/%3E%3C/svg%3E">
+    <title>Interview Question Generator</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #e2e8f0;
+        background: #0f172a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 20px;
+        background:
+          radial-gradient(ellipse at 12% 8%, rgb(20 184 166 / 16%), transparent 34%),
+          radial-gradient(ellipse at 90% 82%, rgb(99 102 241 / 18%), transparent 34%),
+          linear-gradient(135deg, #0f172a 0%, #172033 48%, #1e293b 100%);
+      }
+
+      main {
+        width: min(100%, 820px);
+        margin: 0 auto;
+      }
+
+      .hero {
+        margin: 0 auto 28px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        border: 1px solid rgb(20 184 166 / 30%);
+        border-radius: 999px;
+        background: rgb(30 41 59 / 78%);
+        color: #14b8a6;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 16px 0 10px;
+        color: #e2e8f0;
+        font-size: clamp(2rem, 5vw, 3.15rem);
+        letter-spacing: -0.055em;
+        line-height: 1.08;
+      }
+
+      .hero p {
+        max-width: 580px;
+        margin: 0 auto;
+        color: #94a3b8;
+        font-size: 1.05rem;
+        line-height: 1.65;
+      }
+
+      .card {
+        padding: clamp(22px, 5vw, 38px);
+        border: 1px solid rgb(51 65 85 / 80%);
+        border-radius: 24px;
+        background: #1e293b;
+        box-shadow: 0 24px 70px rgb(2 6 23 / 38%), 0 3px 12px rgb(2 6 23 / 24%);
+        backdrop-filter: blur(14px);
+      }
+
+      .field {
+        margin-bottom: 22px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #e2e8f0;
+        font-size: 0.93rem;
+        font-weight: 700;
+      }
+
+      .field-hint {
+        margin: -2px 0 10px;
+        color: #94a3b8;
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+
+      textarea,
+      input[type="password"] {
+        display: block;
+        width: 100%;
+        border: 1px solid #334155;
+        border-radius: 13px;
+        outline: none;
+        background: #0f172a;
+        color: #e2e8f0;
+        font: inherit;
+        transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      }
+
+      textarea {
+        min-height: 142px;
+        padding: 14px 15px;
+        resize: vertical;
+        line-height: 1.55;
+      }
+
+      input[type="password"] {
+        min-height: 50px;
+        padding: 12px 14px;
+      }
+
+      textarea::placeholder,
+      input::placeholder {
+        color: #94a3b8;
+      }
+
+      textarea:hover,
+      input[type="password"]:hover {
+        border-color: #14b8a6;
+        background: #0f172a;
+      }
+
+      textarea:focus,
+      input[type="password"]:focus {
+        border-color: #14b8a6;
+        background: #0f172a;
+        box-shadow: 0 0 0 4px rgb(20 184 166 / 18%);
+      }
+
+      .key-help-button {
+        margin-top: 12px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #14b8a6;
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 750;
+        cursor: pointer;
+        transition: color 160ms ease;
+      }
+
+      .key-help-button:hover {
+        color: #0d9488;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .generate-button {
+        display: flex;
+        width: 100%;
+        min-height: 56px;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 6px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(100deg, #14b8a6 0%, #14b8a6 52%, #6366f1 120%);
+        box-shadow: 0 10px 24px rgb(20 184 166 / 24%);
+        color: #e2e8f0;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 750;
+        cursor: pointer;
+        transition: box-shadow 180ms ease, filter 180ms ease, transform 180ms ease;
+      }
+
+      .generate-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        background: linear-gradient(100deg, #0d9488 0%, #0d9488 52%, #4f46e5 120%);
+        box-shadow: 0 14px 28px rgb(13 148 136 / 36%);
+        filter: saturate(1.12);
+      }
+
+      .generate-button:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .generate-button:focus-visible {
+        outline: 4px solid rgb(20 184 166 / 38%);
+        outline-offset: 3px;
+      }
+
+      .generate-button:disabled {
+        opacity: 0.72;
+        cursor: wait;
+      }
+
+      .status {
+        min-height: 1.4em;
+        margin: 16px 0 0;
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      .status.error {
+        color: #fda4af;
+      }
+
+      .status.success {
+        color: #5eead4;
+      }
+
+      .results-card {
+        margin-top: 24px;
+      }
+
+      .results-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      h2 {
+        margin: 0;
+        color: #e2e8f0;
+        font-size: 1.35rem;
+        letter-spacing: -0.025em;
+      }
+
+      .count {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #134e4a;
+        color: #5eead4;
+        font-size: 0.8rem;
+        font-weight: 750;
+      }
+
+      .questions {
+        display: grid;
+        gap: 11px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: question;
+      }
+
+      .questions li {
+        position: relative;
+        min-height: 54px;
+        padding: 15px 16px 15px 56px;
+        border: 1px solid #334155;
+        border-radius: 13px;
+        background: #0f172a;
+        color: #e2e8f0;
+        line-height: 1.55;
+        counter-increment: question;
+      }
+
+      .questions li::before {
+        position: absolute;
+        top: 13px;
+        left: 14px;
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 9px;
+        background: #134e4a;
+        color: #5eead4;
+        content: counter(question);
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+
+      .key-help-modal {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgb(15 23 42 / 54%);
+        backdrop-filter: blur(7px);
+      }
+
+      .key-help-dialog {
+        width: min(100%, 520px);
+        padding: clamp(22px, 5vw, 32px);
+        border: 1px solid rgb(51 65 85 / 85%);
+        border-radius: 22px;
+        background: #1e293b;
+        box-shadow: 0 28px 80px rgb(15 23 42 / 28%);
+      }
+
+      .key-help-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .key-help-heading h2 {
+        margin: 0;
+      }
+
+      .key-help-close {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid #334155;
+        border-radius: 11px;
+        background: #0f172a;
+        color: #94a3b8;
+        font: inherit;
+        font-size: 1.3rem;
+        cursor: pointer;
+        transition: background 160ms ease, color 160ms ease;
+      }
+
+      .key-help-close:hover {
+        background: #334155;
+        color: #14b8a6;
+      }
+
+      .key-help-progress {
+        height: 7px;
+        margin: 24px 0 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #334155;
+      }
+
+      .key-help-progress span {
+        display: block;
+        width: 20%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #14b8a6, #6366f1);
+        transition: width 180ms ease;
+      }
+
+      .key-help-count {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 0.83rem;
+        font-weight: 700;
+      }
+
+      .key-help-step {
+        min-height: 150px;
+        padding: 24px 0;
+      }
+
+      .key-help-step h3 {
+        margin: 0 0 10px;
+        color: #e2e8f0;
+        font-size: 1.22rem;
+      }
+
+      .key-help-step p {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .key-help-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .key-help-actions button {
+        min-height: 44px;
+        padding: 0 17px;
+        border: 1px solid #334155;
+        border-radius: 11px;
+        background: #0f172a;
+        color: #e2e8f0;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+      }
+
+      .key-help-actions button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        border-color: #14b8a6;
+        background: #1e293b;
+      }
+
+      .key-help-actions button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .key-help-actions .key-help-next {
+        border-color: transparent;
+        background: linear-gradient(100deg, #14b8a6, #6366f1);
+        color: #e2e8f0;
+      }
+
+      .key-help-actions .key-help-next:hover:not(:disabled) {
+        background: linear-gradient(100deg, #0d9488, #4f46e5);
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 560px) {
+        body {
+          padding: 32px 14px;
+        }
+
+        .hero p {
+          font-size: 0.96rem;
+        }
+
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <span class="eyebrow">✦ Interview prep, tailored</span>
+        <h1>Make your next interview count</h1>
+        <p>Share a resume and job description to get focused technical and behavioral questions made for the role.</p>
+      </header>
+
+      <form id="generator-form" class="card">
+        <div class="field">
+          <label for="resume-text">Resume text</label>
+          <p class="field-hint">Paste your resume, including skills, projects, and achievements.</p>
+          <textarea
+            id="resume-text"
+            name="resume_text"
+            placeholder="Paste your experience, skills, projects, and achievements..."
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="jd">Job description</label>
+          <textarea
+            id="jd"
+            name="jd"
+            placeholder="Paste the role, responsibilities, and required skills..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="api-key">Gemini API key</label>
+          <input
+            id="api-key"
+            name="api_key"
+            type="password"
+            autocomplete="off"
+            placeholder="Use the server key if left blank"
+          />
+          <p class="field-hint">Apni free key daalein. Ye store nahi hoti, sirf is request ke liye use hoti hai.</p>
+          <button id="key-help-open" class="key-help-button" type="button">Key kaise lein?</button>
+        </div>
+
+        <button id="generate-button" class="generate-button" type="submit">
+          <span aria-hidden="true">✦</span>
+          <span>Generate interview questions</span>
+        </button>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <section id="results-card" class="card results-card" aria-labelledby="results-title" hidden>
+        <div class="results-heading">
+          <h2 id="results-title">Your tailored questions</h2>
+          <span class="count">8 questions</span>
+        </div>
+        <ol id="questions" class="questions"></ol>
+      </section>
+    </main>
+
+    <div id="key-help-modal" class="key-help-modal" role="dialog" aria-modal="true" aria-labelledby="key-help-title" hidden>
+      <div class="key-help-dialog">
+        <div class="key-help-heading">
+          <h2 id="key-help-title">Gemini API key kaise milegi?</h2>
+          <button id="key-help-close" class="key-help-close" type="button" aria-label="Close guide">×</button>
+        </div>
+        <div class="key-help-progress" aria-hidden="true"><span id="key-help-progress"></span></div>
+        <p id="key-help-count" class="key-help-count" aria-live="polite"></p>
+        <div class="key-help-step">
+          <h3 id="key-help-step-title"></h3>
+          <p id="key-help-step-description"></p>
+        </div>
+        <div class="key-help-actions">
+          <button id="key-help-previous" type="button">Previous</button>
+          <button id="key-help-next" class="key-help-next" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = "/generate";
+      const form = document.querySelector("#generator-form");
+      const button = document.querySelector("#generate-button");
+      const status = document.querySelector("#status");
+      const resultsCard = document.querySelector("#results-card");
+      const questionsList = document.querySelector("#questions");
+      const keyHelpModal = document.querySelector("#key-help-modal");
+      const keyHelpOpen = document.querySelector("#key-help-open");
+      const keyHelpClose = document.querySelector("#key-help-close");
+      const keyHelpCount = document.querySelector("#key-help-count");
+      const keyHelpStepTitle = document.querySelector("#key-help-step-title");
+      const keyHelpStepDescription = document.querySelector("#key-help-step-description");
+      const keyHelpProgress = document.querySelector("#key-help-progress");
+      const keyHelpPrevious = document.querySelector("#key-help-previous");
+      const keyHelpNext = document.querySelector("#key-help-next");
+      const keyHelpSteps = [
+        {
+          title: "Google account se login karein",
+          description: "aistudio.google.com par apne Google account se login karein.",
+        },
+        {
+          title: "Get API key dabayein",
+          description: '"Get API key" button dabayein.',
+        },
+        {
+          title: "Create API key dabayein",
+          description: '"Create API key" button dabayein.',
+        },
+        {
+          title: "Apni key copy karein",
+          description: "API key copy karein. Ye AIza ya AQ se shuru ho sakti hai.",
+        },
+        {
+          title: "Key paste karke generate karein",
+          description: "Key yahan paste karein aur Generate dabayein.",
+        },
+      ];
+      let keyHelpStep = 0;
+
+      function renderKeyHelpStep() {
+        const step = keyHelpSteps[keyHelpStep];
+        keyHelpCount.textContent = `Step ${keyHelpStep + 1} of ${keyHelpSteps.length}`;
+        keyHelpStepTitle.textContent = step.title;
+        keyHelpStepDescription.textContent = step.description;
+        keyHelpProgress.style.width = `${((keyHelpStep + 1) / keyHelpSteps.length) * 100}%`;
+        keyHelpPrevious.disabled = keyHelpStep === 0;
+        keyHelpNext.disabled = keyHelpStep === keyHelpSteps.length - 1;
+      }
+
+      function closeKeyHelp() {
+        keyHelpModal.hidden = true;
+        keyHelpOpen.focus();
+      }
+
+      keyHelpOpen.addEventListener("click", () => {
+        keyHelpStep = 0;
+        renderKeyHelpStep();
+        keyHelpModal.hidden = false;
+        keyHelpClose.focus();
+      });
+
+      keyHelpClose.addEventListener("click", closeKeyHelp);
+      keyHelpPrevious.addEventListener("click", () => {
+        if (keyHelpStep > 0) {
+          keyHelpStep -= 1;
+          renderKeyHelpStep();
+        }
+      });
+      keyHelpNext.addEventListener("click", () => {
+        if (keyHelpStep < keyHelpSteps.length - 1) {
+          keyHelpStep += 1;
+          renderKeyHelpStep();
+        }
+      });
+      keyHelpModal.addEventListener("click", (event) => {
+        if (event.target === keyHelpModal) closeKeyHelp();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !keyHelpModal.hidden) closeKeyHelp();
+      });
+
+      function showStatus(message, state) {
+        status.textContent = message;
+        status.className = state ? `status ${state}` : "status";
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        showStatus("", "");
+        resultsCard.hidden = true;
+        questionsList.replaceChildren();
+
+        const resumeText = document.querySelector("#resume-text").value.trim();
+        if (!resumeText) {
+          showStatus("Please enter your resume text to continue.", "error");
+          return;
+        }
+
+        const payload = {
+          resume_text: resumeText,
+          jd: document.querySelector("#jd").value,
+        };
+        const apiKey = document.querySelector("#api-key").value.trim();
+        if (apiKey) payload.api_key = apiKey;
+
+        button.disabled = true;
+        button.lastElementChild.textContent = "Generating questions...";
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.detail || "Could not generate questions.");
+          }
+          if (!Array.isArray(result.questions)) {
+            throw new Error("The server returned an invalid question list.");
+          }
+
+          result.questions.forEach((question) => {
+            const item = document.createElement("li");
+            item.textContent = question;
+            questionsList.append(item);
+          });
+          resultsCard.hidden = false;
+          showStatus("Questions generated successfully.", "success");
+        } catch (error) {
+          showStatus(error.message || "Could not connect to the backend.", "error");
+        } finally {
+          button.disabled = false;
+          button.lastElementChild.textContent = "Generate interview questions";
+        }
+      });
+    </script>
+  </body>
+</html>

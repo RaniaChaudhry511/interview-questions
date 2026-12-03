@@ -610,11 +610,10 @@
         }
 
         const payload = {
-          resume_text: resumeText,
+          resume_text: document.querySelector("#resume-text").value,
           jd: document.querySelector("#jd").value,
+          api_key: document.querySelector("#api-key").value.trim(),
         };
-        const apiKey = document.querySelector("#api-key").value.trim();
-        if (apiKey) payload.api_key = apiKey;
 
         button.disabled = true;
         button.lastElementChild.textContent = "Generating questions...";
@@ -627,7 +626,12 @@
           });
           const result = await response.json();
           if (!response.ok) {
-            throw new Error(result.detail || "Could not generate questions.");
+            const detail = Array.isArray(result.detail)
+              ? result.detail.length > 0
+                ? result.detail[0].msg
+                : ""
+              : result.detail;
+            throw new Error(detail || "Could not generate questions.");
           }
           if (!Array.isArray(result.questions)) {
             throw new Error("The server returned an invalid question list.");
